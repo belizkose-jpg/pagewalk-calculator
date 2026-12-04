@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: ilk açılışta çekirdek dosyalar saklanır; sonra aynı kaynaktan her şey önce önbellekten, arkada güncellenir.
-const CACHE = "pagewalk-calc-v1";
+const CACHE = "pagewalk-calc-v2";
 const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

@@ -5,7 +5,7 @@
   color-scheme: light;
   --page-base: #C9CCF0;
   --blob-1: #4F46E5; --blob-2: #8B5CF6; --blob-3: #FFB48A; --blob-4: #5B8DEF;
-  --surface: #F4F3FA; --text: #17181C; --muted: #4A4D5A;
+  --app-bg: #F4F3FA; --surface: #F4F3FA; --text: #17181C; --muted: #4A4D5A;
   --accent: #4F46E5; --onAccent: #FFFFFF; --focus: #4F46E5;
   --calc-surface: rgba(246, 245, 252, 0.72); --calc-edge: rgba(255, 255, 255, 0.7);
   --calc-shadow: 0 30px 70px -20px rgba(40, 34, 140, 0.45), 0 6px 18px rgba(40, 34, 140, 0.16);
@@ -15,7 +15,7 @@
   color-scheme: dark;
   --page-base: #0B0C12;
   --blob-1: #4F46E5; --blob-2: #6D3FC4; --blob-3: #2F3B8F; --blob-4: #1E3A8A;
-  --surface: #20212B; --text: #F2F2F6; --muted: #A9ACB8;
+  --app-bg: #20212B; --surface: #20212B; --text: #F2F2F6; --muted: #A9ACB8;
   --accent: #5B52F0; --onAccent: #FFFFFF; --focus: #A5B4FC;
   --calc-surface: rgba(30, 31, 40, 0.74); --calc-edge: rgba(255, 255, 255, 0.16);
   --calc-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
@@ -25,7 +25,7 @@
   color-scheme: dark;
   --page-base: #06130E;
   --blob-1: #10B981; --blob-2: #0F766E; --blob-3: #065F46; --blob-4: #34D399;
-  --surface: #12261D; --text: #E8F5EE; --muted: #A7C4B5;
+  --app-bg: #12261D; --surface: #12261D; --text: #E8F5EE; --muted: #A7C4B5;
   --accent: #34D399; --onAccent: #052E1C; --focus: #6EE7B7;
   --calc-surface: rgba(14, 33, 25, 0.74); --calc-edge: rgba(167, 243, 208, 0.20);
   --calc-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
@@ -111,3 +111,28 @@ button { font-family: inherit; }
 .calc-mem .calc-btn { height: calc(var(--k) * 0.55); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .calc-btn, .calc-result { transition: none; } .calc-btn[data-pressed="1"], .calc-btn:active { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .calc-btn[data-active="true"], .calc-seg button[data-active="true"], .calc-mini[data-active="true"] { transform: none; } .calc-result { transition: none; } }
+
+/* ================= Uygulama modu (html[data-app]): yalnızca hesap makinesi =================
+   Tarayıcı sekmesinde hiçbiri uygulanmaz. Panel, Calculator.tsx'te pencereye en-boy oranıyla ölçeklenir. */
+.app-drag { display: none; }
+html[data-app], html[data-app] body { height: 100%; overflow: hidden; background: var(--app-bg); overscroll-behavior: none; }
+html[data-app] .stage { position: fixed; inset: 0; min-height: 0; overflow: hidden; background: var(--app-bg);
+  padding: max(0px, env(safe-area-inset-top), env(titlebar-area-height, 0px)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+html[data-app] .calc-panel, html[data-app] .calc-panel.calc-phone { --k: 64px; --g: 10px; flex: none; max-width: none; border-radius: 0; border: 0; box-shadow: none; background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 16px 18px; }
+html[data-app] .calc-panel { scale: var(--fit, 1); }
+html[data-app] .calc-panel.calc-phone.calc-is-sci { --k: 46px; --g: 6px; }
+html[data-app] .calc-panel.calc-phone .calc-body { gap: 14px; }
+html[data-app] .calc-title { display: none; }
+html[data-app] .calc-seg { padding: 2px; margin: 0 auto 6px; width: 62%; }
+html[data-app] .calc-seg button { height: 24px; font-size: 12px; }
+html[data-app] .calc-status { min-height: 22px; }
+html[data-app] .calc-hist { top: 24px; }
+html[data-app] .theme-btn { width: 30px; height: 30px; border: 0; background: transparent; opacity: 0.28; transition: opacity 150ms ease;
+  top: max(8px, env(safe-area-inset-top), calc(env(titlebar-area-y, 0px) + 2px)); -webkit-app-region: no-drag; app-region: no-drag;
+  right: max(8px, env(safe-area-inset-right), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px)); }
+html[data-app] .theme-btn:hover, html[data-app] .theme-btn:focus-visible { opacity: 1; }
+html[data-app] .reopen { display: none; }
+@media (display-mode: window-controls-overlay) {
+  html[data-app] .app-drag { display: block; position: fixed; z-index: 1; top: env(titlebar-area-y, 0px); left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 0px); -webkit-app-region: drag; app-region: drag; }
+}

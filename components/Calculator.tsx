@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { AnimatePresence, LazyMotion, m } from "motion/react";
 import { Delete, History, Move, X } from "lucide-react";
 import { t, type TranslationKey } from "@/lib/strings";
+import { useAppMode } from "@/lib/appmode";
 import {
   activeOp, displayValue, hasInput, keyToAction, navigateZones, nearestKey, NAV_KEYS, resultFontPx, type CalcState, type Mode, type NavItem, type ZoneItems,
 } from "@/lib/calculator/state";
@@ -83,7 +84,9 @@ function clampOffset(p: { x: number; y: number }, size: { w: number; h: number }
 export default function Panel() {
   const s = useCalculator();
   const { calc, mode, moveMode, pos, open } = s;
-  const phone = useMedia("(max-width: 640px)");
+  const app = useAppMode();
+  const phone = useMedia("(max-width: 640px)") || app; // uygulama modunda taşıma yok, tek sütun düzeni
+  const [fit, setFit] = useState(1);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const rootRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -134,7 +137,9 @@ export default function Panel() {
     lastPos.current = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
     setBox((o) => (o && Math.abs(o.x - r.x) < 0.5 && Math.abs(o.y - r.y) < 0.5 && Math.abs(o.w - r.w) < 0.5 && Math.abs(o.h - r.h) < 0.5 ? o : r));
   }, [active]);
-  useLayoutEffect(() => { if (open) measure(); }, [open, measure, mode, histOpen, phone]);
+  const measureRef = useRef(measure);
+  useEffect(() => { measureRef.current = measure; });
+  useLayoutEffect(() => { if (open) measure(); }, [open, measure, mode, histOpen, phone, fit]);
   useEffect(() => {
     const root = rootRef.current;
     if (!open || !root) return;
@@ -183,6 +188,25 @@ export default function Panel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone, pos, size]);
 
+  // Uygulama modu: panel pencereye en-boy oranı korunarak ölçeklenir (taşma/kaydırma yok)
+  useLayoutEffect(() => {
+    const root = rootRef.current, stage = root?.parentElement;
+    if (!app || !open || !root || !stage) return;
+    const upd = () => {
+      const cs = getComputedStyle(stage);
+      const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const w = root.offsetWidth, h = root.offsetHeight;
+      if (w > 0 && h > 0 && aw > 0 && ah > 0) { setFit(Math.min(4, Math.max(0.3, Math.min(aw / w, ah / h)))); requestAnimationFrame(() => requestAnimationFrame(() => measureRef.current())); }
+    };
+    upd();
+    const ro = new ResizeObserver(upd);
+    ro.observe(root);
+    ro.observe(stage);
+    window.addEventListener("resize", upd);
+    return () => { ro.disconnect(); window.removeEventListener("resize", upd); };
+  }, [app, open, mode]);
+
   useEffect(() => () => { clearTimeout(timers.current.press); clearTimeout(timers.current.copy); }, []);
 
   const flash = (key: string) => {
@@ -192,6 +216,7 @@ export default function Panel() {
   };
   const press = (key: string) => { flash(key); pressKey(key); };
   const close = () => {
+    if (app) return; // uygulama modunda hesap makinesi kapanmaz
     const inside = rootRef.current?.contains(document.activeElement);
     const saved = inside ? takeReturnFocus() : null;
     closeCalculator();
@@ -311,7 +336,7 @@ export default function Panel() {
     </button>
   );
 
-  const style: React.CSSProperties = phone || !pos ? {} : { translate: `${pos.x}px ${pos.y}px` };
+  const style: React.CSSProperties = app ? ({ "--fit": fit } as React.CSSProperties) : phone || !pos ? {} : { translate: `${pos.x}px ${pos.y}px` };
   const origin = "center";
   const anim = { initial: { opacity: 0, transform: "scale(0.96)" }, animate: { opacity: 1, transform: "scale(1)" }, exit: { opacity: 0, transform: "scale(0.96)" } };
 
@@ -335,7 +360,7 @@ export default function Panel() {
             onLayoutAnimationComplete={measure}
             {...anim}
             transition={{ duration: dur, ease: "easeOut" }}
-            layout="size"
+            layout={app ? false : "size"}
             className={`calc-panel ${phone ? "calc-phone" : ""} ${sci ? "calc-is-sci" : ""}`}
             style={{ ...style, transformOrigin: origin, willChange: "transform, opacity" }}
           >
