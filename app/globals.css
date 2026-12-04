@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* ---- Temalar: açık / koyu / yeşil. Tüm ham renkler yalnızca burada. <html data-theme="light|dark|green"> ---- */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --page-base: #C9CCF0;
+  --blob-1: #4F46E5; --blob-2: #8B5CF6; --blob-3: #FFB48A; --blob-4: #5B8DEF;
+  --surface: #F4F3FA; --text: #17181C; --muted: #4A4D5A;
+  --accent: #4F46E5; --onAccent: #FFFFFF; --focus: #4F46E5;
+  --calc-surface: rgba(246, 245, 252, 0.72); --calc-edge: rgba(255, 255, 255, 0.7);
+  --calc-shadow: 0 30px 70px -20px rgba(40, 34, 140, 0.45), 0 6px 18px rgba(40, 34, 140, 0.16);
+  --calc-top: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 160px);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page-base: #0B0C12;
+  --blob-1: #4F46E5; --blob-2: #6D3FC4; --blob-3: #2F3B8F; --blob-4: #1E3A8A;
+  --surface: #20212B; --text: #F2F2F6; --muted: #A9ACB8;
+  --accent: #5B52F0; --onAccent: #FFFFFF; --focus: #A5B4FC;
+  --calc-surface: rgba(30, 31, 40, 0.74); --calc-edge: rgba(255, 255, 255, 0.16);
+  --calc-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --calc-top: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 160px);
+}
+[data-theme="green"] {
+  color-scheme: dark;
+  --page-base: #06130E;
+  --blob-1: #10B981; --blob-2: #0F766E; --blob-3: #065F46; --blob-4: #34D399;
+  --surface: #12261D; --text: #E8F5EE; --muted: #A7C4B5;
+  --accent: #34D399; --onAccent: #052E1C; --focus: #6EE7B7;
+  --calc-surface: rgba(14, 33, 25, 0.74); --calc-edge: rgba(167, 243, 208, 0.20);
+  --calc-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
+  --calc-top: linear-gradient(180deg, rgba(167,243,208,0.12), rgba(167,243,208,0) 160px);
+}
+
+html, body { margin: 0; min-height: 100%; background: var(--page-base); }
+body { color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* Sayfa: ortada panel, arkada yumuşak renkli zemin (statik; panel dışında blur yok) */
+.stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 100dvh; box-sizing: border-box; overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background:
+    radial-gradient(60% 45% at 18% 12%, color-mix(in srgb, var(--blob-1) 55%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 88% 22%, color-mix(in srgb, var(--blob-2) 45%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 80% 96%, color-mix(in srgb, var(--blob-3) 45%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 8% 90%, color-mix(in srgb, var(--blob-4) 40%, transparent), transparent 70%),
+    var(--page-base); }
+.theme-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--calc-edge); background: var(--calc-surface); color: var(--text); cursor: pointer; }
+.theme-btn:focus-visible, .reopen:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reopen { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--onAccent); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: var(--calc-shadow); }
+
+/* ---- Hesap makinesi: dış panel cam (backdrop-filter SADECE burada), düğmelerde yok ---- */
+.calc-panel { --k: 64px; --g: 10px; position: relative; box-sizing: border-box; z-index: 2; border-radius: 28px; padding: 10px 16px 16px; max-width: 100%;
+  background-color: var(--calc-surface); background-image: var(--calc-top); color: var(--calc-text); border: 1px solid var(--calc-edge); box-shadow: var(--calc-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  font-family: inherit; outline: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .calc-panel { background-color: var(--surface); } }
+@media (prefers-reduced-transparency: reduce) { .calc-panel { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* telefon: ekran genişliğine sığar (375px'ten itibaren) */
+.calc-panel.calc-phone { padding: 8px 12px 14px; --g: 10px; --k: min(64px, calc((100vw - 16px - 24px - 2px - 3 * 10px) / 4)); }
+.calc-panel.calc-phone.calc-is-sci { --g: 6px; --k: calc((100vw - 16px - 24px - 2px - 10px - 6 * 6px) / 8); }
+.calc-panel.calc-phone .calc-body { gap: 10px; }
+.calc-title-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calc-panel { --calc-text: var(--text); --calc-muted: var(--muted);
+  --calc-key-num: color-mix(in srgb, var(--text) 10%, var(--surface));
+  --calc-key-sci: color-mix(in srgb, var(--text) 6%, var(--surface));
+  --calc-key-fn: color-mix(in srgb, var(--text) 20%, var(--surface)); --calc-key-fn-text: var(--text);
+  --calc-key-active: var(--onAccent); --calc-key-active-text: var(--accent); }
+.calc-btn[data-k="op"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--onAccent) 14%, transparent); }
+.calc-mini[data-on="1"], .calc-status .calc-move { background: var(--accent); color: var(--onAccent); }
+.calc-hist { box-shadow: 0 10px 28px -10px rgba(0,0,0,0.35); border: 0; background: var(--surface); }
+button { font-family: inherit; }
+.calc-title { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 2px; cursor: grab; touch-action: none; border-radius: 14px; color: var(--calc-muted); font-size: 13px; font-weight: 600; }
+.calc-title:active { cursor: grabbing; }
+/* Seçili öğe (durum tabanlı, tarayıcı odağından bağımsız): data-active; halka tek bir .calc-sel elemanıyla kayar */
+.calc-title:focus-visible, .calc-mini:focus-visible, .calc-result:focus-visible, .calc-hist-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.calc-btn[data-active="true"], .calc-seg button[data-active="true"], .calc-mini[data-active="true"] { transform: scale(1.06); }
+.calc-panel[data-focused="false"] [data-active="true"] { transform: none; }
+.calc-sel { position: absolute; left: 0; top: 0; z-index: 4; box-sizing: border-box; pointer-events: none; border-radius: 999px; border: 2.5px solid var(--focus);
+  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--focus) 50%, transparent); will-change: transform; }
+@media (hover: hover) { .calc-btn:hover:not([data-active="true"]) { filter: brightness(1.14); } .calc-seg button:hover:not([data-active="true"]) { background: color-mix(in srgb, var(--calc-text) 10%, transparent); } }
+.calc-phone .calc-title { cursor: default; }
+.calc-mini { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 8px; gap: 4px; border-radius: 999px; border: 0; background: transparent; color: var(--calc-muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.calc-mini:hover { color: var(--calc-text); background: var(--calc-key-sci); }
+.calc-mini[data-on="1"] { color: var(--calc-key-active-text); background: var(--calc-key-active); }
+.calc-seg { display: flex; gap: 2px; padding: 3px; margin: 4px 0 8px; border-radius: 999px; background: var(--calc-key-sci); }
+.calc-seg button { flex: 1; height: 30px; border: 0; border-radius: 999px; background: transparent; color: var(--calc-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.calc-seg button[aria-checked="true"] { background: var(--calc-key-num); color: var(--calc-text); }
+.calc-display { position: relative; padding: 4px 6px 10px; text-align: right; }
+.calc-status { display: flex; align-items: center; gap: 8px; min-height: 26px; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--calc-muted); }
+.calc-status .calc-flag { padding: 2px 8px; border-radius: 999px; background: var(--calc-key-sci); }
+.calc-status .calc-move { background: var(--calc-key-active); color: var(--calc-key-active-text); }
+.calc-expr { display: flex; justify-content: flex-end; overflow: hidden; white-space: nowrap; min-height: 22px; font-size: 17px; color: var(--calc-muted); font-variant-numeric: tabular-nums; }
+.calc-result { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: transparent; color: var(--calc-text); text-align: right; font-weight: 200; line-height: 1.1; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 10px; transition: font-size 120ms ease; }
+.calc-hist { position: absolute; left: 0; right: 0; top: 30px; z-index: 3; max-height: 190px; overflow-y: auto; padding: 6px; border-radius: 18px; background: var(--calc-key-sci); border: 1px solid var(--calc-edge); box-shadow: var(--calc-shadow); text-align: right; }
+.calc-hist-item { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--calc-text); text-align: right; cursor: pointer; font-size: 14px; font-variant-numeric: tabular-nums; }
+.calc-hist-item:hover { background: var(--calc-key-num); }
+.calc-hist-item small { display: block; color: var(--calc-muted); font-size: 12px; }
+.calc-body { display: flex; gap: 14px; }
+.calc-mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--g); margin-bottom: var(--g); }
+.calc-grid { display: grid; grid-template-columns: repeat(4, var(--k)); grid-auto-rows: var(--k); gap: var(--g); }
+.calc-btn { display: flex; align-items: center; justify-content: center; border: 0; padding: 0; border-radius: 999px; font-family: inherit; font-size: calc(var(--k) * 0.4); font-weight: 400; cursor: pointer; color: var(--calc-text); background: var(--calc-key-num);
+  transition: transform 90ms ease, background-color 120ms ease; font-variant-numeric: tabular-nums; }
+.calc-btn[data-k="fn"] { background: var(--calc-key-fn); color: var(--calc-key-fn-text); }
+.calc-btn[data-k="sci"] { background: var(--calc-key-sci); font-size: calc(var(--k) * 0.31); }
+.calc-btn[data-k="op"] { background: var(--accent); color: var(--onAccent); font-size: calc(var(--k) * 0.5); }
+.calc-btn[data-k="op"][data-on="1"], .calc-btn[data-k="sci"][data-on="1"] { background: var(--calc-key-active); color: var(--calc-key-active-text); }
+.calc-btn[data-pressed="1"], .calc-btn:active { transform: scale(0.95); }
+.calc-btn[data-wide="1"] { grid-column: span 2; justify-content: flex-start; padding-left: calc(var(--k) * 0.38); }
+.calc-btn[data-span="4"] { grid-column: span 4; }
+.calc-mem .calc-btn { height: calc(var(--k) * 0.55); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .calc-btn, .calc-result { transition: none; } .calc-btn[data-pressed="1"], .calc-btn:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .calc-btn[data-active="true"], .calc-seg button[data-active="true"], .calc-mini[data-active="true"] { transform: none; } .calc-result { transition: none; } }
