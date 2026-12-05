@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Calculator as CalcIcon, Leaf, Moon, Sun } from "lucide-react";
 import Panel from "@/components/Calculator";
+import InstallButton from "@/components/InstallButton";
 import { initCalculator, openCalculator, toggleCalculator, useCalculator } from "@/lib/calculator/store";
 import { t } from "@/lib/strings";
 import { setupWindowSize, syncAppAttr, useAppMode } from "@/lib/appmode";
@@ -70,6 +71,7 @@ export default function App() {
       <button type="button" className="theme-btn" onClick={next} aria-label={t("theme.switch", { name: t(`theme.${theme}`) })} title={t(`theme.${theme}`)}>
         <Icon size={18} aria-hidden />
       </button>
+      {!app && <InstallButton />}
       {ready && <Panel />}
       {ready && !open && !app && (
         <button type="button" className="reopen" onClick={openCalculator}>

@@ -46,7 +46,15 @@ body { color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF P
     radial-gradient(50% 40% at 8% 90%, color-mix(in srgb, var(--blob-4) 40%, transparent), transparent 70%),
     var(--page-base); }
 .theme-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--calc-edge); background: var(--calc-surface); color: var(--text); cursor: pointer; }
-.theme-btn:focus-visible, .reopen:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Uygulamayı indir: sol üst (tema düğmesinin karşısı) */
+.install { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+.install-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--onAccent); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: var(--calc-shadow); }
+.install-hint { position: absolute; top: 52px; left: 0; width: min(300px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px; border-radius: 18px; background: var(--surface); color: var(--text); border: 1px solid var(--calc-edge); box-shadow: var(--calc-shadow); font-size: 14px; line-height: 1.45; }
+.install-hint-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.install-hint p { margin: 6px 0 0; color: var(--muted); }
+.install-x { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.install-x:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.install-btn:focus-visible, .install-x:focus-visible, .theme-btn:focus-visible, .reopen:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .reopen { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent); color: var(--onAccent); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: var(--calc-shadow); }
 
 /* ---- Hesap makinesi: dış panel cam (backdrop-filter SADECE burada), düğmelerde yok ---- */
@@ -132,7 +140,7 @@ html[data-app] .theme-btn { width: 30px; height: 30px; border: 0; background: tr
   top: max(8px, env(safe-area-inset-top), calc(env(titlebar-area-y, 0px) + 2px)); -webkit-app-region: no-drag; app-region: no-drag;
   right: max(8px, env(safe-area-inset-right), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px)); }
 html[data-app] .theme-btn:hover, html[data-app] .theme-btn:focus-visible { opacity: 1; }
-html[data-app] .reopen { display: none; }
+html[data-app] .reopen, html[data-app] .install { display: none; }
 @media (display-mode: window-controls-overlay) {
   html[data-app] .app-drag { display: block; position: fixed; z-index: 1; top: env(titlebar-area-y, 0px); left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 0px); -webkit-app-region: drag; app-region: drag; }
 }

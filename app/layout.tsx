@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 };
 
 // Tema ilk boyamadan önce uygulanır (yanıp sönme olmasın): kayıtlı tema, yoksa sistem açık/koyu.
-const themeScript = `try{if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||navigator.standalone===true)document.documentElement.dataset.app="1"}catch(e){}try{var t=localStorage.getItem("calc_theme");if(t!=="light"&&t!=="dark"&&t!=="green")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}`;
+const themeScript = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});try{if(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||navigator.standalone===true)document.documentElement.dataset.app="1"}catch(e){}try{var t=localStorage.getItem("calc_theme");if(t!=="light"&&t!=="dark"&&t!=="green")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
